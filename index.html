@@ -86,6 +86,41 @@ footer{text-align:center;padding:0 20px 24px;color:var(--gold);font-style:italic
  .card{padding:12px;max-height:94vh}.ph{padding:12px}.card h2{font-size:27px}
  .snow i{opacity:.55}
 }
+
+/* animaciones */
+body:not(.ready) .grid .door{opacity:0}
+body.ready .grid .door{animation:rise .7s cubic-bezier(.2,.8,.2,1.15) both;animation-delay:calc(var(--i)*45ms + .25s)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.9)}}
+body:not(.ready) header,body:not(.ready) footer{opacity:0}
+body.ready header{animation:fadein 1s ease both}body.ready footer{animation:fadein 1s ease 1.4s both}
+@keyframes fadein{from{opacity:0;transform:translateY(-8px)}}
+.intro.gone .intro-in{animation:openup .9s ease forwards}
+@keyframes openup{to{transform:scale(1.25);opacity:0;filter:blur(2px)}}
+.intro.gone{animation:flash .9s ease forwards}
+@keyframes flash{0%{opacity:1}30%{background:radial-gradient(circle at 50% 50%,#fff6d8,#e2c178 30%,#0f2a5c 75%)}100%{opacity:0}}
+.door.next{animation:none}
+body.ready .door.next .face{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 4px var(--gold2),0 0 0 0 #e2c17800}50%{box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 4px var(--gold2),0 0 22px 6px #e2c178cc}}
+.door.open .face{transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.door .face::after{transition:transform .5s ease,opacity .5s ease}
+.door.opening .face::after{transform:translateX(-50%) translateY(-30px) rotate(25deg) scale(1.3);opacity:0}
+.door .peek::after{content:"";position:absolute;right:6%;top:6%;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f3d98f,#b8923f);box-shadow:0 1px 3px #0005;opacity:0;transition:opacity .4s ease 1s}
+.door.open .peek::after{opacity:1}
+.spark{position:fixed;width:8px;height:8px;pointer-events:none;z-index:6;border-radius:50%;background:radial-gradient(circle,#fff,#e2c178 45%,transparent 70%);animation:burst 1s ease-out forwards}
+.spark.st{border-radius:0;background:none;width:auto;height:auto;color:#e2c178;font-size:14px}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:7;background:var(--blue);color:#fff;border:1px solid var(--gold);outline:1px solid var(--gold2);outline-offset:3px;padding:12px 22px;font:italic 500 19px "Cormorant Garamond",serif;max-width:88vw;text-align:center;opacity:0;transition:opacity .4s ease,transform .4s ease;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.baubles.l{animation:swingL 5s ease-in-out infinite;transform-origin:50% 0}
+.baubles.r{animation:swingR 5.6s ease-in-out infinite;transform-origin:50% 0}
+@keyframes swingL{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes swingR{0%,100%{transform:scaleX(-1) rotate(-1.5deg)}50%{transform:scaleX(-1) rotate(1.5deg)}}
+.twinkle{position:fixed;z-index:0;color:#e9cf8a;pointer-events:none;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+.card{animation:cardin .6s cubic-bezier(.2,.8,.2,1.1)}
+@keyframes cardin{from{opacity:0;transform:scale(.85) translateY(20px)}}
+.modal{transition:opacity .3s ease}
+@media(prefers-reduced-motion:reduce){body.ready .grid .door,.baubles.l,.baubles.r,.twinkle,body.ready .door.next .face{animation:none}}
 </style>
 </head>
 <body>
@@ -128,6 +163,10 @@ const left = Math.max(0, 25 - (now.getMonth()===11 ? dd : 0));
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let opened = [];
 try{ opened = JSON.parse(localStorage.getItem('vane-opened')||'[]'); }catch(e){}
+
+const tEl=document.createElement('div');tEl.className='toast';document.body.appendChild(tEl);let tT;
+const toast=m=>{tEl.textContent=m;tEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>tEl.classList.remove('on'),2600);};
+const sparks=el=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;for(let k=0;k<22;k++){const p=document.createElement('span');p.className='spark'+(k%4?'':' st');if(k%4===0)p.textContent='✦';const a=Math.random()*Math.PI*2,dist=50+Math.random()*90;p.style.left=cx+'px';p.style.top=cy+'px';p.style.setProperty('--x',Math.cos(a)*dist+'px');p.style.setProperty('--y',Math.sin(a)*dist+'px');p.style.animationDuration=(.7+Math.random()*.6)+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),1400);}};
 const grid = document.getElementById('grid'), modal = document.getElementById('modal'), card = document.getElementById('card');
 document.getElementById('count').textContent = left===0 ? '¡Feliz Navidad, amorcito! 🎄' : (left===1 ? 'Falta 1 día para Navidad' : `Faltan ${left} días para Navidad`);
 const render = () => {
@@ -135,7 +174,7 @@ const render = () => {
     const d=i+1, unlocked = preview || d<=today, isOpen = unlocked && opened.includes(d);
     const item = DAYS[d];
     const peek = item && item.img ? `style="background-image:url('${esc(item.img)}')"` : '';
-    return `<button class="door ${unlocked?'':'locked'} ${d===today?'today':''} ${isOpen?'open':''}" data-d="${d}" aria-label="Puerta ${d}${unlocked?'':' (se abre el '+d+' de diciembre a las 23 h)'}">
+    return `<button style="--i:${i}" class="door ${unlocked?'':'locked'} ${d===today?'today':''} ${(unlocked&&!isOpen&&d===today)?'next':''} ${isOpen?'open':''}" data-d="${d}" aria-label="Puerta ${d}${unlocked?'':' (se abre el '+d+' de diciembre a las 23 h)'}">
       <span class="peek" ${peek}>${item&&item.img?'':'♥'}</span>
       <span class="face"><span class="n">${d}</span><span class="knob"></span>${unlocked?'':`<span class="lock">${d} dic · 23 h</span>`}</span></button>`;
   }).join('');
@@ -154,9 +193,9 @@ const show = d => {
 grid.addEventListener('click', e => {
   const b = e.target.closest('.door'); if(!b) return;
   const d = +b.dataset.d;
-  if(b.classList.contains('locked')){ b.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:300}); return; }
+  if(b.classList.contains('locked')){ b.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:300}); toast(`Paciencia, amorcito… se abre el ${d} a las 23 h ♥`); return; }
   try{const fx=document.getElementById('fx');fx.currentTime=0;fx.volume=1;const q=fx.play();if(q&&q.catch)q.catch(()=>{});}catch(_){}
-  if(!opened.includes(d)){ opened.push(d); try{localStorage.setItem('vane-opened',JSON.stringify(opened))}catch(e){} b.classList.add('open'); setTimeout(()=>show(d),650); }
+  if(!opened.includes(d)){ opened.push(d); try{localStorage.setItem('vane-opened',JSON.stringify(opened))}catch(e){} b.classList.remove('next'); b.classList.add('opening'); setTimeout(()=>{b.classList.add('open');sparks(b);},350); setTimeout(()=>show(d),1300); }
   else show(d);
 });
 const hide = () => modal.classList.remove('on');
@@ -164,10 +203,11 @@ modal.addEventListener('click', e => { if(e.target===modal || e.target.id==='clo
 document.addEventListener('keydown', e => { if(e.key==='Escape') hide(); });
 render();
 
-const sn=document.getElementById('snow');sn.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;font-size:${8+(i*7)%12}px;animation-duration:${9+(i*5)%10}s;animation-delay:-${(i*3.3)%15}s">${i%4?'❄':'✦'}</i>`).join('');
+const sn=document.getElementById('snow');sn.innerHTML=Array.from({length:34},(_,i)=>{const z=i%3;return `<i style="left:${(i*37)%100}%;font-size:${[7,11,16][z]}px;opacity:${[.35,.6,.85][z]};filter:blur(${[1,0,0][z]}px);animation-duration:${[22,16,11][z]+(i%5)}s;animation-delay:-${(i*3.3)%20}s">${i%5?'❄':'✦'}</i>`}).join('')+Array.from({length:12},(_,i)=>`<b class="twinkle" style="left:${(i*53+7)%96}%;top:${(i*29+11)%92}%;font-size:${8+(i%3)*4}px;animation-delay:-${i*.7}s;animation-duration:${2.4+(i%4)*.6}s">✦</b>`).join('');
 const au=document.getElementById('au'), intro=document.getElementById('intro');
+const fadeIn=()=>{au.volume=0;const p=au.play();if(p&&p.catch)p.catch(()=>{});let v=0;const iv=setInterval(()=>{v=Math.min(1,v+.05);try{au.volume=v}catch(e){}if(v>=1)clearInterval(iv);},150);};
 const play=()=>{au.volume=1;const p=au.play();if(p&&p.catch)p.catch(()=>{});};
-intro.addEventListener('click',()=>{play();intro.classList.add('gone');setTimeout(()=>intro.remove(),900);});
+intro.addEventListener('click',()=>{fadeIn();intro.classList.add('gone');setTimeout(()=>{document.body.classList.add('ready');},450);setTimeout(()=>intro.remove(),950);});
 ['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(au.paused&&!intro.isConnected)play();},true));
 au.addEventListener('pause',()=>{if(!document.hidden&&!intro.isConnected)setTimeout(play,300);});
 au.addEventListener('ended',()=>{au.currentTime=0;play();});
