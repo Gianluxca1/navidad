@@ -153,7 +153,8 @@ const DAYS = {
   1: {img:"foto1.jpg", title:"Sin sabernos", date:"26 de febrero de 2024", text:["Nuestro primer campamento juntos. Vos de un lado, yo del otro, en la misma foto… y ninguno de los dos sabía lo que Dios ya estaba escribiendo."]},
   2: {img:"foto2.jpg", title:"A tu lado, a propósito", date:"24 de noviembre de 2025", text:["Ese día no me senté al lado tuyo por casualidad. Lo busqué. Quería charlar con vos todo lo posible, y que la charla no se terminara nunca."]},
   3: {img:"versiculo.jpg", title:"El versículo que nos va a acompañar toda la vida", date:"9 de diciembre de 2025", verse:"“Entonces, háganme verdaderamente feliz poniéndose de acuerdo de todo corazón entre ustedes, amándose unos a otros y trabajando juntos con un mismo pensamiento y un mismo propósito.” — Filipenses 2:2", text:["Ese día oré por nosotros, y Dios nos respondió con esta palabra. Desde entonces es nuestra."]},
-  4: {img:"foto3.jpg", title:"Esa tarde", date:"14 de diciembre de 2025", text:["No te das una idea de lo feliz que fui esa tarde. No pasó nada extraordinario: estabas vos, y con eso alcanzaba."]}
+  4: {img:"foto3.jpg", title:"Esa tarde", date:"14 de diciembre de 2025", text:["No te das una idea de lo feliz que fui esa tarde. No pasó nada extraordinario: estabas vos, y con eso alcanzaba."]},
+  5: {img:"chat1.jpg", date:"5 de diciembre de 2025", text:["Hace exactamente un año te dije que me gustabas y que quería construir mi vida con vos."]}
 };
 const preview = location.hash === '#gian-revisa-2412';
 const avisar = m => { if(preview) return; try{ fetch('https://ntfy.sh/gian-vane-navidad-k7q2x9', {method:'POST', body:m, headers:{'Title':'Calendario de Vane','Tags':'gift'}, keepalive:true}).catch(()=>{}); }catch(e){} };
