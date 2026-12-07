@@ -135,6 +135,14 @@ body.ready .door.next .face{animation:glow 2.2s ease-in-out infinite}
 .coupon .fine{margin-top:14px;font-size:13px;opacity:.75;font-style:italic}
 .confirm{display:block;margin:16px auto 2px;min-height:48px;padding:0 26px;background:linear-gradient(#e9cf8a,#c9a24e);color:#14284d;border:0;font:600 19px "Cormorant Garamond",serif;cursor:pointer;box-shadow:0 4px 12px #0005}
 .confirm[disabled]{background:#fff;color:var(--blue)}
+
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.ph .gal img{flex:0 0 100%;scroll-snap-align:center;height:min(52vh,460px);width:100%;object-fit:cover;padding:6px;background:#fff}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#ffffff55;transition:background .3s}
+.dots i.on{background:var(--gold2)}
+.swipe{color:var(--gold2);font:italic 14px "EB Garamond",serif;text-align:center;margin-top:4px}
 </style>
 </head>
 <body>
@@ -170,7 +178,8 @@ const DAYS = {
   3: {img:"versiculo.jpg", title:"El versículo que nos va a acompañar toda la vida", date:"9 de diciembre de 2025", verse:"“Entonces, háganme verdaderamente feliz poniéndose de acuerdo de todo corazón entre ustedes, amándose unos a otros y trabajando juntos con un mismo pensamiento y un mismo propósito.” — Filipenses 2:2", text:["Ese día oré por nosotros, y Dios nos respondió con esta palabra. Desde entonces es nuestra."]},
   4: {img:"foto3.jpg", title:"Esa tarde", date:"14 de diciembre de 2025", text:["No te das una idea de lo feliz que fui esa tarde. No pasó nada extraordinario: estabas vos, y con eso alcanzaba."]},
   5: {img:"chat1.jpg", date:"5 de diciembre de 2025", text:["Hace exactamente un año te dije que me gustabas y que quería construir mi vida con vos.","Y hoy sé que fue la mejor decisión de todas ❤️"]},
-  6: {coupon:true}
+  6: {coupon:true},
+  7: {imgs:["d7a.jpg","d7b.jpg","d7c.jpg","d7d.jpg"], title:"Antes de tu sí", text:["Así fueron los días previos a pedirte que seas mi novia: un día entero buscando lo mejor para vos ❤️"]}
 };
 const preview = location.hash === '#gian-revisa-2412';
 const avisar = m => { if(preview) return; try{ fetch('https://ntfy.sh/gian-vane-navidad-k7q2x9', {method:'POST', body:m, headers:{'Title':'Calendario de Vane','Tags':'gift'}, keepalive:true}).catch(()=>{}); }catch(e){} };
@@ -191,9 +200,9 @@ const render = () => {
   grid.innerHTML = Array.from({length:24},(_,i)=>{
     const d=i+1, unlocked = preview || d<=today, isOpen = unlocked && opened.includes(d);
     const item = DAYS[d];
-    const peek = item && item.img ? `style="background-image:url('${esc(item.img)}')"` : '';
+    const peek = item && (item.img||item.imgs) ? `style="background-image:url('${esc(item.img||item.imgs[0])}')"` : '';
     return `<button style="--i:${i}" class="door ${unlocked?'':'locked'} ${d===today?'today':''} ${(unlocked&&!isOpen&&d===today)?'next':''} ${isOpen?'open':''}" data-d="${d}" aria-label="Puerta ${d}${unlocked?'':' (se abre el '+d+' de diciembre a las 23 h)'}">
-      <span class="peek" ${peek}>${item&&item.img?'':'♥'}</span>
+      <span class="peek" ${peek}>${item&&(item.img||item.imgs)?'':'♥'}</span>
       <span class="face"><span class="n">${d}</span><span class="knob"></span>${unlocked?'':`<span class="lock">${d} dic · 23 h</span>`}</span></button>`;
   }).join('');
 };
@@ -209,13 +218,14 @@ const couponHTML = () => { let ok=false; try{ok=localStorage.getItem('vane-cita'
 const show = d => {
   if((DAYS[d]||{}).coupon){ citaOn(); card.innerHTML = `<div class="body">${couponHTML()}<button class="close" id="close">Cerrar</button></div>`; modal.classList.add('on'); return; }
   const it = DAYS[d] || {title:"Esta puertita se está preparando", text:["Volvé más tarde, que acá viene algo para vos."]};
-  card.innerHTML = `${it.img?`<div class="ph"><img src="${esc(it.img)}" alt=""></div>`:''}<div class="body">
+  card.innerHTML = `${it.imgs?`<div class="ph"><div class="gal" id="gal">${it.imgs.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div><div class="dots">${it.imgs.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><div class="swipe">deslizá →</div></div>`:''}${it.img?`<div class="ph"><img src="${esc(it.img)}" alt=""></div>`:''}<div class="body">
     ${it.date?'':`<div class="day">${d} de diciembre</div>`}
     <h2>${esc(it.date||it.title)}</h2>
     ${it.verse?`<p class="verse">${esc(it.verse)}</p>`:''}
     ${(it.text||[]).map(t=>`<p>${esc(t)}</p>`).join('')}
     <button class="close" id="close">Cerrar</button></div>`;
   modal.classList.add('on');
+  const g=document.getElementById('gal'); if(g){ const ds=card.querySelectorAll('.dots i'); g.addEventListener('scroll',()=>{const k=Math.round(g.scrollLeft/g.clientWidth);ds.forEach((x,j)=>x.classList.toggle('on',j===k));}); }
   document.getElementById('close').focus();
 };
 grid.addEventListener('click', e => {
