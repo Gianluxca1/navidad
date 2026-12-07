@@ -121,6 +121,20 @@ body.ready .door.next .face{animation:glow 2.2s ease-in-out infinite}
 @keyframes cardin{from{opacity:0;transform:scale(.85) translateY(20px)}}
 .modal{transition:opacity .3s ease}
 @media(prefers-reduced-motion:reduce){body.ready .grid .door,.baubles.l,.baubles.r,.twinkle,body.ready .door.next .face{animation:none}}
+
+.coupon{position:relative;margin:4px;padding:26px 20px 22px;background:radial-gradient(ellipse at 50% 0%,#2d5cad,#123067 80%);color:#fff;text-align:center;border:2px solid var(--gold);outline:1px solid var(--gold2);outline-offset:-9px;-webkit-mask:radial-gradient(circle 14px at 0 37%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 37%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 14px at 0 37%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 37%,#0000 98%,#000) right/51% 100% no-repeat}
+.coupon .k{color:var(--gold2);font:italic 500 18px "Cormorant Garamond",serif;letter-spacing:.02em}
+.coupon .t{font:600 40px/1 "Cormorant Garamond",serif;margin:6px 0 2px}
+.coupon .t em{color:var(--gold2)}
+.coupon .h{font-size:34px;color:#e0394a;margin:4px 0;line-height:1}
+.coupon .when{display:inline-block;white-space:nowrap;font-size:18px !important;margin:10px 0 4px;padding:6px 16px;border-top:1px solid var(--gold2);border-bottom:1px solid var(--gold2);font:500 20px "Cormorant Garamond",serif}
+.coupon .tear{border-top:2px dashed #e2c17899;margin:16px -8px 14px}
+.coupon dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;font-size:16px}
+.coupon dt{color:var(--gold2);font-style:italic}
+.coupon dd{margin:0}
+.coupon .fine{margin-top:14px;font-size:13px;opacity:.75;font-style:italic}
+.confirm{display:block;margin:16px auto 2px;min-height:48px;padding:0 26px;background:linear-gradient(#e9cf8a,#c9a24e);color:#14284d;border:0;font:600 19px "Cormorant Garamond",serif;cursor:pointer;box-shadow:0 4px 12px #0005}
+.confirm[disabled]{background:#fff;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -154,7 +168,8 @@ const DAYS = {
   2: {img:"foto2.jpg", title:"A tu lado, a propósito", date:"24 de noviembre de 2025", text:["Ese día no me senté al lado tuyo por casualidad. Lo busqué. Quería charlar con vos todo lo posible, y que la charla no se terminara nunca."]},
   3: {img:"versiculo.jpg", title:"El versículo que nos va a acompañar toda la vida", date:"9 de diciembre de 2025", verse:"“Entonces, háganme verdaderamente feliz poniéndose de acuerdo de todo corazón entre ustedes, amándose unos a otros y trabajando juntos con un mismo pensamiento y un mismo propósito.” — Filipenses 2:2", text:["Ese día oré por nosotros, y Dios nos respondió con esta palabra. Desde entonces es nuestra."]},
   4: {img:"foto3.jpg", title:"Esa tarde", date:"14 de diciembre de 2025", text:["No te das una idea de lo feliz que fui esa tarde. No pasó nada extraordinario: estabas vos, y con eso alcanzaba."]},
-  5: {img:"chat1.jpg", date:"5 de diciembre de 2025", text:["Hace exactamente un año te dije que me gustabas y que quería construir mi vida con vos.","Y hoy sé que fue la mejor decisión de todas ❤️"]}
+  5: {img:"chat1.jpg", date:"5 de diciembre de 2025", text:["Hace exactamente un año te dije que me gustabas y que quería construir mi vida con vos.","Y hoy sé que fue la mejor decisión de todas ❤️"]},
+  6: {coupon:true}
 };
 const preview = location.hash === '#gian-revisa-2412';
 const avisar = m => { if(preview) return; try{ fetch('https://ntfy.sh/gian-vane-navidad-k7q2x9', {method:'POST', body:m, headers:{'Title':'Calendario de Vane','Tags':'gift'}, keepalive:true}).catch(()=>{}); }catch(e){} };
@@ -181,7 +196,17 @@ const render = () => {
       <span class="face"><span class="n">${d}</span><span class="knob"></span>${unlocked?'':`<span class="lock">${d} dic · 23 h</span>`}</span></button>`;
   }).join('');
 };
+const couponHTML = () => { let ok=false; try{ok=localStorage.getItem('vane-cita')==='1'}catch(e){}
+  return `<div class="coupon"><div class="k">Cupón por nuestros 6 meses</div><div class="t">Cita <em>sorpresa</em></div><div class="h">♥</div>
+  <div class="when">Lunes 7 de diciembre · 16 h</div>
+  <div class="tear"></div>
+  <dl><dt>Lugar</dt><dd>Sorpresa. No preguntes, que no te lo voy a decir.</dd>
+  <dt>Dress code</dt><dd>Ponete ese vestido lindo. Vamos a estar al aire libre.</dd>
+  <dt>Traé</dt><dd>Solo ganas de pasarla lindo. Del resto me encargo yo.</dd></dl>
+  <div class="fine">Válido únicamente para el 7 de diciembre. Intransferible: es solo para vos.</div></div>
+  <button class="confirm" id="confirm" ${ok?'disabled':''}>${ok?'¡Confirmado! Te espero ♥':'Confirmo asistencia ♥'}</button>`; };
 const show = d => {
+  if((DAYS[d]||{}).coupon){ card.innerHTML = `<div class="body">${couponHTML()}<button class="close" id="close">Cerrar</button></div>`; modal.classList.add('on'); return; }
   const it = DAYS[d] || {title:"Esta puertita se está preparando", text:["Volvé más tarde, que acá viene algo para vos."]};
   card.innerHTML = `${it.img?`<div class="ph"><img src="${esc(it.img)}" alt=""></div>`:''}<div class="body">
     ${it.date?'':`<div class="day">${d} de diciembre</div>`}
@@ -201,7 +226,7 @@ grid.addEventListener('click', e => {
   else show(d);
 });
 const hide = () => modal.classList.remove('on');
-modal.addEventListener('click', e => { if(e.target===modal || e.target.id==='close') hide(); });
+modal.addEventListener('click', e => { if(e.target.id==='confirm' && !e.target.disabled){ avisar('💌 ¡Vane confirmó la cita sorpresa del 7 a las 16 h!'); try{localStorage.setItem('vane-cita','1')}catch(_){} e.target.disabled=true; e.target.textContent='¡Confirmado! Te espero ♥'; sparks(e.target); return; } if(e.target===modal || e.target.id==='close') hide(); });
 document.addEventListener('keydown', e => { if(e.key==='Escape') hide(); });
 render();
 
